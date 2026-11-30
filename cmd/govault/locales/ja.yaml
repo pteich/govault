@@ -586,6 +586,11 @@ language: 言語
 languageDetail: GoVault の表示言語。「システム設定に従う」はシステムの言語を使用します。
 systemDefault: システム設定に従う
 account: アカウント
+addAccount: アカウントを追加…
+multipleAccounts: 複数のアカウント
+multipleAccountsDetail: 別のアカウントにサインインし、サイドバーのアカウント名をクリックして切り替えます。
+switchAccount: アカウントを切り替え
+switchAccountFailed: アカウントを切り替えられませんでした
 syncNow: 今すぐ同期
 keyDerivation: 鍵導出
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, other {# 回反復}} · {threads, plural, other {# スレッド}}"

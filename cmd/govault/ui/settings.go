@@ -10,6 +10,24 @@ import (
 	"github.com/txchen/govault/cmd/govault/locales"
 )
 
+// addAccountRow offers Add Account, nil without an account switcher.
+func addAccountRow(cx *core.Scope, m *AppModel) core.Node {
+	if m.Hooks.SwitchAccount == nil {
+		return nil
+	}
+	return settingsRow(
+		locales.MultipleAccounts(cx),
+		locales.MultipleAccountsDetail(cx),
+		ui.Button{
+			TestID:  "settings-add-account",
+			Text:    locales.AddAccount(cx),
+			Icon:    lucide.UserPlus,
+			Variant: ui.ButtonSecondary,
+			OnPress: m.AddAccount,
+		},
+	)
+}
+
 func SettingsView(cx *core.Scope, m *AppModel) core.Node {
 	m.RefreshBiometricAvailability()
 	m.RefreshBiometricProtection()
@@ -61,6 +79,7 @@ func SettingsView(cx *core.Scope, m *AppModel) core.Node {
 							}
 							return locales.LastSyncAt(cx, ts.Local())
 						}),
+						addAccountRow(cx, m),
 						core.View{
 							Class: "flex-row items-center justify-between pl-4 pr-1.5 py-2",
 							Children: []core.Node{

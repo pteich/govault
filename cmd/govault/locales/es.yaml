@@ -586,6 +586,11 @@ language: Idioma
 languageDetail: Idioma que muestra GoVault. “Predeterminado del sistema” sigue el idioma del sistema.
 systemDefault: Predeterminado del sistema
 account: Cuenta
+addAccount: Añadir cuenta…
+multipleAccounts: Varias cuentas
+multipleAccountsDetail: Inicia sesión en otra cuenta y cambia entre ellas haciendo clic en el nombre de la cuenta en la barra lateral.
+switchAccount: Cambiar de cuenta
+switchAccountFailed: No se pudo cambiar de cuenta
 syncNow: Sincronizar ahora
 keyDerivation: Derivación de clave
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, one {# iteración} other {# iteraciones}} · {threads, plural, one {# hilo} other {# hilos}}"

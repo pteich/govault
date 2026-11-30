@@ -586,6 +586,11 @@ language: Langue
 languageDetail: Langue affichée par GoVault. « Langue du système » suit celle de votre appareil.
 systemDefault: Langue du système
 account: Compte
+addAccount: Ajouter un compte…
+multipleAccounts: Plusieurs comptes
+multipleAccountsDetail: Connectez-vous à un autre compte et passez de l’un à l’autre en cliquant sur le nom du compte dans la barre latérale.
+switchAccount: Changer de compte
+switchAccountFailed: Impossible de changer de compte
 syncNow: Synchroniser
 keyDerivation: Dérivation de clé
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, one {# itération} other {# itérations}} · {threads, plural, one {# thread} other {# threads}}"

@@ -1,16 +1,30 @@
 package main
 
 import (
+	"slices"
+
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/txchen/govault/cmd/govault/locales"
 )
 
 // installApplicationMenu sets the menu bar for goos, again in each
-// language the app shows as it changes.
-func installApplicationMenu(app *core.Scope, goos string, checkUpdates func()) {
+// language the app shows as it changes. accounts, when not nil, gives the
+// items of an Account menu, which is left out while it gives none.
+func installApplicationMenu(app *core.Scope, goos string, checkUpdates func(), accounts func() []desktop.MenuItem) {
 	app.Effect(func() {
-		desktop.SetApplicationMenu(app, applicationMenu(locales.For(app), goos, checkUpdates))
+		msgs := locales.For(app)
+		menu := applicationMenu(msgs, goos, checkUpdates)
+		if accounts != nil {
+			if items := accounts(); len(items) > 0 {
+				at := len(menu)
+				if goos == "darwin" {
+					at-- // before the Window menu
+				}
+				menu = slices.Insert(menu, at, desktop.MenuItem{Label: msgs.Account(), Items: items})
+			}
+		}
+		desktop.SetApplicationMenu(app, menu)
 	})
 }
 

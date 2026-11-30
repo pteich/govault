@@ -854,6 +854,40 @@ func (s *Service) Lock() {
 	s.notifyStatus(nextStatus)
 }
 
+// SwitchAccount locks the vault and makes accountID, whose snapshot is on
+// this device, the account the next unlock opens. Nothing is deleted: every
+// account keeps its snapshot and secrets. Leaving an unlocked vault notifies
+// OnStatusChange as Lock does.
+func (s *Service) SwitchAccount(accountID string) error {
+	s.persistMu.Lock()
+	snap, err := s.cfg.Store.LoadSnapshot(accountID)
+	if err != nil {
+		s.persistMu.Unlock()
+		return err
+	}
+	s.mu.Lock()
+	wasUnlocked := s.status == StatusUnlocked
+	s.endSessionLocked()
+	s.stopRealtimeLocked()
+	if s.userKey != nil {
+		s.userKey.Zero()
+		s.userKey = nil
+	}
+	s.clearDataLocked()
+	s.accountID = accountID
+	s.snapshot = snap
+	s.apiClient = nil
+	s.localOnly = false
+	s.status = StatusLocked
+	s.mu.Unlock()
+	s.persistMu.Unlock()
+
+	if wasUnlocked {
+		s.notifyStatus(StatusLocked)
+	}
+	return nil
+}
+
 // Logout ends the session and clears memory first, so observers can revoke
 // derived secrets before the slower snapshot and keychain deletion.
 func (s *Service) Logout(ctx context.Context, secrets store.SecretStore) error {

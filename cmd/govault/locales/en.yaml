@@ -929,6 +929,15 @@ systemDefault:
   message: System default
   description: The language choice that follows the system's language.
 account: Account
+addAccount:
+  message: Add Account…
+  description: A menu item and button that show the sign-in form for another account to keep on this device.
+multipleAccounts: Multiple accounts
+multipleAccountsDetail: Sign in to another account and switch between them by clicking the account name in the sidebar.
+switchAccount:
+  message: Switch Account
+  description: Opens the list of accounts on this device to switch to (verb).
+switchAccountFailed: Couldn’t switch accounts
 syncNow:
   message: Sync Now
   description: A button that syncs the vault (verb).

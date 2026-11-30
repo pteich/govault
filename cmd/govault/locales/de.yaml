@@ -586,6 +586,11 @@ language: Sprache
 languageDetail: Die Anzeigesprache von GoVault. „Systemstandard“ folgt der Systemsprache.
 systemDefault: Systemstandard
 account: Konto
+addAccount: Konto hinzufügen…
+multipleAccounts: Mehrere Konten
+multipleAccountsDetail: Melden Sie sich bei einem weiteren Konto an und wechseln Sie per Klick auf den Kontonamen in der Seitenleiste.
+switchAccount: Konto wechseln
+switchAccountFailed: Konto konnte nicht gewechselt werden
 syncNow: Jetzt synchronisieren
 keyDerivation: Schlüsselableitung
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, one {# Iteration} other {# Iterationen}} · {threads, plural, one {# Thread} other {# Threads}}"

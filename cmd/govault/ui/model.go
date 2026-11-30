@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"runtime"
 	"slices"
 	"strings"
@@ -91,6 +92,9 @@ type UserPrefs struct {
 	MainWindow            *WindowState          `json:"mainWindow,omitempty"`
 	// ListSort orders the vault list; "" keeps the default order.
 	ListSort ListSort `json:"listSort,omitempty"`
+	// BiometricAccounts are the other accounts on this device with
+	// biometric unlock on, so each keeps its own setting across switches.
+	BiometricAccounts []string `json:"biometricAccounts,omitempty"`
 }
 
 func DefaultUserPrefs() UserPrefs {
@@ -164,6 +168,10 @@ type PlatformHooks struct {
 	SleepLockSupported   bool
 	Favicons             *FaviconStore
 	DiscoverSnapshot     func(preferredAccountID string) *AccountSnapshotMeta
+	// ListAccounts and SwitchAccount offer the accounts with a vault on
+	// this device; nil hides the account switcher.
+	ListAccounts  func() []AccountSnapshotMeta
+	SwitchAccount func(accountID string) error
 	// VerifyMasterPassword checks password against accountID's vault. It
 	// runs on a worker, so it takes the account as an argument rather than
 	// reading app state.
@@ -176,6 +184,7 @@ type PlatformHooks struct {
 	BiometricHardwareBound func(accountID string) bool
 	EnrollHello            func(string, uint64, string) error
 	UnlockHello            func(string, string) ([]byte, error)
+	HasPersistentHello     func(accountID string) bool
 	SessionKeyAvailable    func(string) bool
 	ClearSessionKey        func()
 	// ChooseSavePath asks where to save a file without creating or changing
@@ -414,6 +423,9 @@ type AppModel struct {
 	CredentialsNotSaved *core.Signal[bool]
 	// ReSignIn shows the sign-in form over a locked vault.
 	ReSignIn *core.Signal[bool]
+	// AddingAccount makes that form sign in to any account, not only the
+	// locked one.
+	AddingAccount *core.Signal[bool]
 	// ReSignInServer is the trusted server Sign In Again signs in to, or ""
 	// when the user must enter it.
 	ReSignInServer *core.Signal[string]
@@ -644,6 +656,7 @@ func NewAppModel(app *core.Scope, coreSvc state.VaultService, hooks PlatformHook
 		LocalOnly:           core.NewSignal(app, false),
 		CredentialsNotSaved: core.NewSignal(app, false),
 		ReSignIn:            core.NewSignal(app, false),
+		AddingAccount:       core.NewSignal(app, false),
 		ReSignInServer:      core.NewSignal(app, ""),
 		LastSync:            core.NewSignal(app, time.Time{}),
 		Route:               core.NewSignal(app, RouteVault),
@@ -918,6 +931,19 @@ func (m *AppModel) UpdatePrefs(fn func(p UserPrefs) UserPrefs) {
 		if next.AccountID != old.AccountID || next.ListSort != old.ListSort {
 			m.preSearchOffset = core.Point{}
 		}
+		if next.AccountID != old.AccountID {
+			wasEnabled := slices.Contains(next.BiometricAccounts, next.AccountID)
+			ids := slices.DeleteFunc(slices.Clone(next.BiometricAccounts), func(id string) bool {
+				return id == old.AccountID || id == next.AccountID
+			})
+			if old.AccountID != "" && next.AccountID != "" && old.BiometricEnabled {
+				ids = append(ids, old.AccountID)
+			}
+			if next.AccountID != "" && next.BiometricEnabled == old.BiometricEnabled {
+				next.BiometricEnabled = wasEnabled
+			}
+			next.BiometricAccounts = ids
+		}
 		if m.Hooks.ClearSessionKey != nil && next.AccountID != old.AccountID {
 			m.helloChange++
 			if old.PersistentHello && m.LockBusy.Get() {
@@ -928,8 +954,9 @@ func (m *AppModel) UpdatePrefs(fn func(p UserPrefs) UserPrefs) {
 				m.LockBusy.Set(false)
 			}
 			m.Hooks.ClearSessionKey()
-			next.PersistentHello = false
-			next.BiometricEnabled = false
+			hasHello := next.AccountID != "" && m.Hooks.HasPersistentHello != nil && m.Hooks.HasPersistentHello(next.AccountID)
+			next.PersistentHello = hasHello
+			next.BiometricEnabled = hasHello
 		}
 		return next
 	})
@@ -1020,6 +1047,11 @@ func (m *AppModel) SyncAccountMetaFromSnapshot() {
 		return
 	}
 	m.UpdatePrefs(func(p UserPrefs) UserPrefs {
+		// Another account's vault, as after a logout: its server comes from
+		// its trusted sign-in record, never from the editable snapshot.
+		if trusted := m.Core.TrustedServerURL(meta.AccountID); meta.AccountID != p.AccountID && trusted != "" {
+			p.ServerURL = strings.TrimRight(trusted, "/")
+		}
 		p.AccountID = meta.AccountID
 		if meta.Email != "" {
 			p.Email = meta.Email
@@ -1058,7 +1090,7 @@ func (p *TwoFactorPrompt) Has(provider api.TwoFactorProvider) bool {
 func (m *AppModel) ssoLoginTarget() (serverURL, email string, sameAccount *state.Account, ok bool) {
 	serverURL = strings.TrimSpace(m.LoginServer.Get())
 	email = strings.TrimSpace(m.LoginEmail.Get())
-	if m.CanReturnToUnlock() {
+	if m.signInPinned() {
 		acct := m.Core.Account()
 		if trusted := m.ReSignInServer.Get(); trusted != "" {
 			serverURL = trusted
@@ -1315,6 +1347,7 @@ func (m *AppModel) reconcileCommittedLockedSSO(serverURL string) {
 	})
 	m.SyncAccountMetaFromSnapshot()
 	m.ReSignIn.Set(false)
+	m.AddingAccount.Set(false)
 	m.LockState.Set(state.StatusLocked)
 }
 
@@ -1323,6 +1356,7 @@ func (m *AppModel) finishSSOLogin(serverURL string) {
 	m.pendingSSO = nil
 	m.SSOWaiting.Set(false)
 	m.ReSignIn.Set(false)
+	m.AddingAccount.Set(false)
 	m.LoginPassword.Set("")
 	m.TwoFactor.Set(nil)
 	m.NewDevice.Set(nil)
@@ -1356,7 +1390,7 @@ func (m *AppModel) loginRequest() (state.LoginRequest, bool) {
 		ServerURL: strings.TrimSpace(m.LoginServer.Get()),
 		Email:     strings.TrimSpace(m.LoginEmail.Get()),
 	}
-	if m.CanReturnToUnlock() {
+	if m.signInPinned() {
 		// Sign In Again renews the vault on this device: its account only,
 		// at its trusted server when one is recorded.
 		acct := m.Core.Account()
@@ -1730,6 +1764,7 @@ func (m *AppModel) SignInAgain() {
 	acct := m.Core.Account()
 	trusted := m.Core.TrustedServerURL(acct.ID)
 	m.ReSignIn.Set(true)
+	m.AddingAccount.Set(false)
 	m.Lock()
 	// Only the trusted sign-in record says where to sign in. Without one
 	// the user enters the server; the editable snapshot never fills it.
@@ -1761,11 +1796,156 @@ func (m *AppModel) BackToUnlock() {
 	m.NewDevice.Set(nil)
 	m.TwoFactorCode.Set("")
 	m.ReSignIn.Set(false)
+	m.AddingAccount.Set(false)
 	m.ReleaseSecureInput()
+}
+
+// signInPinned reports Sign In Again, which renews the locked account only.
+func (m *AppModel) signInPinned() bool {
+	return m.CanReturnToUnlock() && !m.AddingAccount.Get()
+}
+
+// Accounts are the accounts with a vault on this device, nil without an
+// account switcher.
+func (m *AppModel) Accounts() []AccountSnapshotMeta {
+	if m.Hooks.ListAccounts == nil || m.Hooks.SwitchAccount == nil {
+		return nil
+	}
+	return m.Hooks.ListAccounts()
+}
+
+// accountItems are menu items that switch to each account, the one shown
+// checked. When multiple accounts share an email, their server host is shown
+// to distinguish them.
+func (m *AppModel) accountItems() []desktop.MenuItem {
+	accounts := m.Accounts()
+	emailCount := make(map[string]int, len(accounts))
+	for _, a := range accounts {
+		emailCount[a.Email]++
+	}
+	current := m.Prefs.Get().AccountID
+	var items []desktop.MenuItem
+	for _, a := range accounts {
+		id := a.AccountID
+		label := a.Email
+		if emailCount[a.Email] > 1 {
+			if host := accountHost(m.Core.TrustedServerURL(id), a.ServerURL); host != "" {
+				label = fmt.Sprintf("%s (%s)", a.Email, host)
+			}
+		}
+		items = append(items, desktop.MenuItem{Label: label, Radio: true, Checked: id == current, OnSelect: func() { m.SwitchAccount(id) }})
+	}
+	return items
+}
+
+func accountHost(trustedURL, snapshotURL string) string {
+	for _, raw := range []string{trustedURL, snapshotURL} {
+		if raw == "" {
+			continue
+		}
+		if u, err := url.Parse(raw); err == nil && u.Host != "" {
+			return u.Host
+		}
+	}
+	return ""
+}
+
+// AccountMenuItems is the account switcher: every account, then Add
+// Account. It is nil without an account switcher.
+func (m *AppModel) AccountMenuItems() []desktop.MenuItem {
+	items := m.accountItems()
+	if items == nil {
+		return nil
+	}
+	return append(items, desktop.MenuItem{Separator: true}, desktop.MenuItem{Label: locales.AddAccount(m.Scope), OnSelect: m.AddAccount})
+}
+
+// AddAccount locks the vault and shows the sign-in form for another
+// account; Back to Unlock returns to this one.
+func (m *AppModel) AddAccount() {
+	if m.Hooks.SwitchAccount == nil {
+		return
+	}
+	m.GuardDirty(m.navScope(), func() {
+		m.signInViewGen++
+		m.Lock()
+		m.clearAuthInputs()
+		m.TwoFactor.Set(nil)
+		m.NewDevice.Set(nil)
+		m.ReSignIn.Set(true)
+		m.AddingAccount.Set(true)
+		m.ReSignInServer.Set("")
+		m.LoginEmail.Set("")
+		m.LoginError.Set("")
+		m.Route.Set(RouteVault)
+	})
+}
+
+// SwitchAccount locks the vault and shows the lock screen of accountID,
+// another account with a vault on this device.
+func (m *AppModel) SwitchAccount(accountID string) {
+	if m.Hooks.SwitchAccount == nil || m.Hooks.DiscoverSnapshot == nil {
+		return
+	}
+	if accountID == m.Prefs.Get().AccountID && m.LockState.Get() == state.StatusUnlocked {
+		return
+	}
+	m.GuardDirty(m.navScope(), func() {
+		// Switch the service first: a failed switch leaves an unlocked vault
+		// open, and a successful switch advances sessionGen to revoke any
+		// in-flight auth attempts.
+		if err := m.Hooks.SwitchAccount(accountID); err != nil {
+			m.ShowToast(ui.ToastError, locales.SwitchAccountFailed(m.Scope), m.errorText(err))
+			return
+		}
+		m.RevokePending()
+		m.clearUnlockedUI()
+		m.clearAuthInputs()
+		if m.Hooks.SSHAgent != nil {
+			m.Hooks.SSHAgent.Clear()
+		}
+		m.resetFaviconMemory()
+		m.ReSignIn.Set(false)
+		m.AddingAccount.Set(false)
+		m.TwoFactor.Set(nil)
+		m.NewDevice.Set(nil)
+		m.LoginError.Set("")
+		m.LockError.Set("")
+
+		meta := m.Hooks.DiscoverSnapshot(accountID)
+		if meta != nil && meta.AccountID == accountID {
+			m.UpdatePrefs(func(p UserPrefs) UserPrefs {
+				// The server comes from the trusted sign-in record, never from
+				// the editable snapshot.
+				p.AccountID, p.Email, p.KDF = meta.AccountID, meta.Email, meta.KDF
+				p.ServerURL = strings.TrimRight(m.Core.TrustedServerURL(meta.AccountID), "/")
+				return p
+			})
+			m.LastSync.Set(meta.LastSyncAt)
+		} else {
+			acct := m.Core.Account()
+			m.UpdatePrefs(func(p UserPrefs) UserPrefs {
+				p.AccountID = accountID
+				if acct.Email != "" {
+					p.Email = acct.Email
+				}
+				p.KDF = nil
+				p.ServerURL = strings.TrimRight(m.Core.TrustedServerURL(accountID), "/")
+				return p
+			})
+			m.LastSync.Set(time.Time{})
+		}
+		m.SyncState.Set(SyncIdle)
+		m.LocalOnly.Set(false)
+		m.CredentialsNotSaved.Set(false)
+		m.LockState.Set(m.Core.Status())
+		m.Route.Set(RouteVault)
+	})
 }
 
 func (m *AppModel) finishLogin(serverURL, email string) {
 	m.ReSignIn.Set(false)
+	m.AddingAccount.Set(false)
 	m.LoginPassword.Set("")
 	m.TwoFactor.Set(nil)
 	m.NewDevice.Set(nil)

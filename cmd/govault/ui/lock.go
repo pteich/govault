@@ -3,6 +3,7 @@ package ui
 import (
 	"github.com/nsgo-dev/nsgo/base"
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 	"github.com/txchen/govault/cmd/govault/locales"
@@ -143,7 +144,7 @@ func LockView(cx *core.Scope, m *AppModel) core.Node {
 					Role:    core.RoleButton,
 					Label:   locales.LogOutOrSwitchAccountLabel(cx),
 					Class:   "h-[24px] px-2 rounded-[6px] justify-center active:bg-gv-fill",
-					OnPress: func(core.PressEvent) { m.Logout(cx) },
+					OnPress: func(ev core.PressEvent) { logOutOrSwitchAccount(cx, m, ev.PagePosition) },
 					Children: []core.Node{
 						core.Text{Class: "text-[12px] font-medium text-gv-fg2", Content: locales.LogOutOrSwitchAccount(cx)},
 					},
@@ -151,4 +152,16 @@ func LockView(cx *core.Scope, m *AppModel) core.Node {
 			},
 		},
 	}, locales.LockFootnote(cx))
+}
+
+// logOutOrSwitchAccount offers the account switcher and Log Out at at, or
+// logs out right away without an account switcher.
+func logOutOrSwitchAccount(cx *core.Scope, m *AppModel, at core.Point) {
+	items := m.AccountMenuItems()
+	if items == nil {
+		m.Logout(cx)
+		return
+	}
+	items = append(items, desktop.MenuItem{Separator: true}, desktop.MenuItem{Label: locales.LogOut(cx), OnSelect: func() { m.Logout(cx) }})
+	desktop.PopupMenu(cx, items, at, nil)
 }

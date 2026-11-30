@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -12,6 +14,7 @@ import (
 	"github.com/txchen/govault/cmd/govault/locales"
 	govaultui "github.com/txchen/govault/cmd/govault/ui"
 	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/txchen/govault/internal/vaultcore/store"
 )
 
 func roles(items []desktop.MenuItem) map[desktop.MenuRole]bool {
@@ -49,7 +52,7 @@ func TestCheckForUpdatesWhileLoggedOutAndShortcutsKept(t *testing.T) {
 		checks, copies, closings := 0, 0, 0
 		var model *govaultui.AppModel
 		app := nsgotest.StartApp(t, func(cx *core.Scope) {
-			installApplicationMenu(cx, "darwin", func() { checks++ })
+			installApplicationMenu(cx, "darwin", func() { checks++ }, nil)
 			cx.SetMainView(func(cx *core.Scope) core.Node {
 				model = govaultui.NewAppModel(cx, demo.NewService(status), govaultui.PlatformHooks{
 					PrefsKey:   "govault.menu-test",
@@ -86,7 +89,7 @@ func TestMenusFollowTheLanguage(t *testing.T) {
 	checks := 0
 	var shell *DesktopShell
 	app := nsgotest.StartApp(t, func(cx *core.Scope) {
-		installApplicationMenu(cx, "darwin", func() { checks++ })
+		installApplicationMenu(cx, "darwin", func() { checks++ }, nil)
 		cx.SetMainView(func(cx *core.Scope) core.Node {
 			model := govaultui.NewAppModel(cx, demo.NewService(state.StatusUnlocked), govaultui.PlatformHooks{PrefsKey: "govault.menu-language-test"})
 			shell = &DesktopShell{scope: cx, model: model}
@@ -115,5 +118,72 @@ func TestMenusFollowTheLanguage(t *testing.T) {
 	}
 	if got := trayLabels(); got[0] != pseudo.OpenGoVault() || got[len(got)-1] != pseudo.QuitGoVault() {
 		t.Fatalf("tray menu = %q, want it in the pseudo locale", got)
+	}
+}
+
+func TestAccountMenuInMenuBarAndTray(t *testing.T) {
+	accounts := []govaultui.AccountSnapshotMeta{{AccountID: "acct-1", Email: "alice@example.com"}, {AccountID: "acct-2", Email: "bob@example.com"}}
+	var switched []string
+	var shell *DesktopShell
+	app := nsgotest.StartApp(t, func(cx *core.Scope) {
+		cx.SetMainView(func(cx *core.Scope) core.Node {
+			model := govaultui.NewAppModel(cx, demo.NewService(state.StatusUnlocked), govaultui.PlatformHooks{
+				PrefsKey:         "govault.account-menu-test",
+				ListAccounts:     func() []govaultui.AccountSnapshotMeta { return accounts },
+				SwitchAccount:    func(id string) error { switched = append(switched, id); return nil },
+				DiscoverSnapshot: func(id string) *govaultui.AccountSnapshotMeta { return &accounts[1] },
+			})
+			shell = &DesktopShell{scope: cx, model: model}
+			return govaultui.MainWindowView(cx, model)
+		})
+		installApplicationMenu(cx, "darwin", func() {}, func() []desktop.MenuItem { return shell.model.AccountMenuItems() })
+	}, nsgotest.Environment(core.Environment{OS: core.OSMacOS, Idiom: core.IdiomDesktop, Locale: "en-US"}), nsgotest.Size(1100, 720))
+
+	en := locales.In("en")
+	app.ChooseMenu(en.Account(), "bob@example.com")
+	if len(switched) != 1 || switched[0] != "acct-2" {
+		t.Fatalf("Account menu switched to %v", switched)
+	}
+	var tray []string
+	for _, it := range shell.trayMenu() {
+		if it.Label == en.Account() {
+			for _, sub := range it.Items {
+				tray = append(tray, sub.Label)
+			}
+		}
+	}
+	if len(tray) != 4 || tray[0] != "alice@example.com" || tray[3] != en.AddAccount() {
+		t.Fatalf("tray Account menu = %q", tray)
+	}
+	if menu := applicationMenu(en, "darwin", func() {}); menu[len(menu)-1].Role != desktop.MenuWindowMenu {
+		t.Fatal("the Window menu is no longer last")
+	}
+}
+
+func TestListAccountSnapshotsHandlesGlobDirAndTieBreaks(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "vault[data]")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	fs := store.NewFileStore(dir)
+	for _, snap := range []*store.Snapshot{
+		{SchemaVersion: store.CurrentSchemaVersion, AccountID: "acct-b", Email: "same@example.com", ServerURL: "https://b.example.com"},
+		{SchemaVersion: store.CurrentSchemaVersion, AccountID: "acct-a", Email: "same@example.com", ServerURL: "https://a.example.com"},
+	} {
+		if err := fs.SaveSnapshot(snap); err != nil {
+			t.Fatal(err)
+		}
+	}
+	lister := newAccountSnapshotLister(dir)
+	got := lister()
+	if len(got) != 2 || got[0].AccountID != "acct-a" || got[1].AccountID != "acct-b" {
+		t.Fatalf("ListAccountSnapshots = %+v, want [acct-a, acct-b]", got)
+	}
+	if err := fs.DeleteSnapshot("acct-a"); err != nil {
+		t.Fatal(err)
+	}
+	got = lister()
+	if len(got) != 1 || got[0].AccountID != "acct-b" {
+		t.Fatalf("after deleting acct-a, lister = %+v, want [acct-b]", got)
 	}
 }

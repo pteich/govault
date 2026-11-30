@@ -586,6 +586,11 @@ language: Idioma
 languageDetail: Idioma exibido pelo GoVault. “Padrão do sistema” segue o idioma do sistema.
 systemDefault: Padrão do sistema
 account: Conta
+addAccount: Adicionar conta…
+multipleAccounts: Várias contas
+multipleAccountsDetail: Entre em outra conta e alterne entre elas clicando no nome da conta na barra lateral.
+switchAccount: Trocar de conta
+switchAccountFailed: Não foi possível trocar de conta
 syncNow: Sincronizar agora
 keyDerivation: Derivação de chave
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, one {# iteração} other {# iterações}} · {threads, plural, one {# thread} other {# threads}}"

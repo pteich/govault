@@ -586,6 +586,11 @@ language: Язык
 languageDetail: Язык интерфейса GoVault. «Системный» следует языку системы.
 systemDefault: Системный
 account: Аккаунт
+addAccount: Добавить аккаунт…
+multipleAccounts: Несколько аккаунтов
+multipleAccountsDetail: Войдите в другой аккаунт и переключайтесь между ними, нажимая на имя аккаунта на боковой панели.
+switchAccount: Сменить аккаунт
+switchAccountFailed: Не удалось сменить аккаунт
 syncNow: Синхронизировать
 keyDerivation: Формирование ключа
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, one {# итерация} few {# итерации} many {# итераций} other {# итерации}} · {threads, plural, one {# поток} few {# потока} many {# потоков} other {# потока}}"

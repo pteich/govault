@@ -682,8 +682,10 @@ func folderRow(cx *core.Scope, m *AppModel, folder state.Folder) core.Node {
 }
 
 func syncFooter(m *AppModel) core.Node {
-	return core.View{
-		Class: "flex-row items-center gap-2.5 px-3.5 py-3 border-t border-gv-line",
+	switcher := m.Hooks.ListAccounts != nil && m.Hooks.SwitchAccount != nil
+	view := core.View{
+		TestID: "account-switcher",
+		Class:  "flex-row items-center gap-2.5 px-3.5 py-3 border-t border-gv-line",
 		Children: []core.Node{
 			avatar(func() string { return m.Prefs.Get().Email }, 28),
 			core.View{
@@ -738,6 +740,17 @@ func syncFooter(m *AppModel) core.Node {
 			},
 		},
 	}
+	if switcher {
+		view.Role = core.RoleButton
+		view.Label = locales.SwitchAccount(m.Scope)
+		view.Class += " active:bg-gv-fill"
+		view.OnPress = func(ev core.PressEvent) {
+			if items := m.AccountMenuItems(); items != nil {
+				desktop.PopupMenu(m.navScope(), items, ev.PagePosition, nil)
+			}
+		}
+	}
+	return view
 }
 
 func paneHandle(cx *core.Scope, testID string, width *core.Signal[float32], clamp func(float32) (float32, float32), persist func()) core.Node {

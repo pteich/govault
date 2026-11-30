@@ -586,6 +586,11 @@ language: 언어
 languageDetail: GoVault에 표시되는 언어입니다. “시스템 기본값”은 시스템 언어를 따릅니다.
 systemDefault: 시스템 기본값
 account: 계정
+addAccount: 계정 추가…
+multipleAccounts: 여러 계정
+multipleAccountsDetail: 다른 계정에 로그인하고 사이드바의 계정 이름을 클릭해 전환하세요.
+switchAccount: 계정 전환
+switchAccountFailed: 계정을 전환할 수 없습니다
 syncNow: 지금 동기화
 keyDerivation: 키 파생
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, other {#회 반복}} · {threads, plural, other {#스레드}}"

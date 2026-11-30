@@ -2238,6 +2238,11 @@ const (
 	textLanguageDetail
 	textSystemDefault
 	textAccount
+	textAddAccount
+	textMultipleAccounts
+	textMultipleAccountsDetail
+	textSwitchAccount
+	textSwitchAccountFailed
 	textSyncNow
 	textKeyDerivation
 	textLastSync
@@ -2842,6 +2847,11 @@ var keyOfText = [numTexts]string{
 	"languageDetail",
 	"systemDefault",
 	"account",
+	"addAccount",
+	"multipleAccounts",
+	"multipleAccountsDetail",
+	"switchAccount",
+	"switchAccountFailed",
 	"syncNow",
 	"keyDerivation",
 	"lastSync",
@@ -3444,6 +3454,11 @@ var textsEn = i18n.NewTexts(""+
 	"The language GoVault shows. System default follows your system’s language."+
 	"System default"+
 	"Account"+
+	"Add Account…"+
+	"Multiple accounts"+
+	"Sign in to another account and switch between them by clicking the account name in the sidebar."+
+	"Switch Account"+
+	"Couldn’t switch accounts"+
 	"Sync Now"+
 	"Key derivation"+
 	"Last sync"+
@@ -4043,6 +4058,11 @@ var textsEn = i18n.NewTexts(""+
 		76,
 		14,
 		7,
+		14,
+		17,
+		95,
+		14,
+		26,
 		8,
 		14,
 		9,
@@ -4645,6 +4665,11 @@ var textsDe = i18n.NewTexts(""+
 	"Die Anzeigesprache von GoVault. „Systemstandard“ folgt der Systemsprache."+
 	"Systemstandard"+
 	"Konto"+
+	"Konto hinzufügen…"+
+	"Mehrere Konten"+
+	"Melden Sie sich bei einem weiteren Konto an und wechseln Sie per Klick auf den Kontonamen in der Seitenleiste."+
+	"Konto wechseln"+
+	"Konto konnte nicht gewechselt werden"+
 	"Jetzt synchronisieren"+
 	"Schlüsselableitung"+
 	"Letzte Synchronisierung"+
@@ -5244,6 +5269,11 @@ var textsDe = i18n.NewTexts(""+
 		77,
 		14,
 		5,
+		20,
+		14,
+		110,
+		14,
+		36,
 		21,
 		19,
 		23,
@@ -5846,6 +5876,11 @@ var textsEs = i18n.NewTexts(""+
 	"Idioma que muestra GoVault. “Predeterminado del sistema” sigue el idioma del sistema."+
 	"Predeterminado del sistema"+
 	"Cuenta"+
+	"Añadir cuenta…"+
+	"Varias cuentas"+
+	"Inicia sesión en otra cuenta y cambia entre ellas haciendo clic en el nombre de la cuenta en la barra lateral."+
+	"Cambiar de cuenta"+
+	"No se pudo cambiar de cuenta"+
 	"Sincronizar ahora"+
 	"Derivación de clave"+
 	"Última sincronización"+
@@ -6445,6 +6480,11 @@ var textsEs = i18n.NewTexts(""+
 		89,
 		26,
 		6,
+		17,
+		14,
+		111,
+		17,
+		28,
 		17,
 		20,
 		23,
@@ -7047,6 +7087,11 @@ var textsFr = i18n.NewTexts(""+
 	"Langue affichée par GoVault. « Langue du système » suit celle de votre appareil."+
 	"Langue du système"+
 	"Compte"+
+	"Ajouter un compte…"+
+	"Plusieurs comptes"+
+	"Connectez-vous à un autre compte et passez de l’un à l’autre en cliquant sur le nom du compte dans la barre latérale."+
+	"Changer de compte"+
+	"Impossible de changer de compte"+
 	"Synchroniser"+
 	"Dérivation de clé"+
 	"Dernière synchronisation"+
@@ -7646,6 +7691,11 @@ var textsFr = i18n.NewTexts(""+
 		84,
 		18,
 		6,
+		20,
+		17,
+		124,
+		17,
+		31,
 		12,
 		19,
 		25,
@@ -8248,6 +8298,11 @@ var textsJa = i18n.NewTexts(""+
 	"GoVault の表示言語。「システム設定に従う」はシステムの言語を使用します。"+
 	"システム設定に従う"+
 	"アカウント"+
+	"アカウントを追加…"+
+	"複数のアカウント"+
+	"別のアカウントにサインインし、サイドバーのアカウント名をクリックして切り替えます。"+
+	"アカウントを切り替え"+
+	"アカウントを切り替えられませんでした"+
 	"今すぐ同期"+
 	"鍵導出"+
 	"最終同期"+
@@ -8847,6 +8902,11 @@ var textsJa = i18n.NewTexts(""+
 		104,
 		27,
 		15,
+		27,
+		24,
+		123,
+		30,
+		54,
 		15,
 		9,
 		12,
@@ -9449,6 +9509,11 @@ var textsKo = i18n.NewTexts(""+
 	"GoVault에 표시되는 언어입니다. “시스템 기본값”은 시스템 언어를 따릅니다."+
 	"시스템 기본값"+
 	"계정"+
+	"계정 추가…"+
+	"여러 계정"+
+	"다른 계정에 로그인하고 사이드바의 계정 이름을 클릭해 전환하세요."+
+	"계정 전환"+
+	"계정을 전환할 수 없습니다"+
 	"지금 동기화"+
 	"키 파생"+
 	"마지막 동기화"+
@@ -10048,6 +10113,11 @@ var textsKo = i18n.NewTexts(""+
 		103,
 		19,
 		6,
+		16,
+		13,
+		92,
+		13,
+		36,
 		16,
 		10,
 		19,
@@ -10650,6 +10720,11 @@ var textsPtBR = i18n.NewTexts(""+
 	"Idioma exibido pelo GoVault. “Padrão do sistema” segue o idioma do sistema."+
 	"Padrão do sistema"+
 	"Conta"+
+	"Adicionar conta…"+
+	"Várias contas"+
+	"Entre em outra conta e alterne entre elas clicando no nome da conta na barra lateral."+
+	"Trocar de conta"+
+	"Não foi possível trocar de conta"+
 	"Sincronizar agora"+
 	"Derivação de chave"+
 	"Última sincronização"+
@@ -11249,6 +11324,11 @@ var textsPtBR = i18n.NewTexts(""+
 		80,
 		18,
 		5,
+		18,
+		14,
+		85,
+		15,
+		34,
 		17,
 		20,
 		23,
@@ -11851,6 +11931,11 @@ var textsRu = i18n.NewTexts(""+
 	"Язык интерфейса GoVault. «Системный» следует языку системы."+
 	"Системный"+
 	"Аккаунт"+
+	"Добавить аккаунт…"+
+	"Несколько аккаунтов"+
+	"Войдите в другой аккаунт и переключайтесь между ними, нажимая на имя аккаунта на боковой панели."+
+	"Сменить аккаунт"+
+	"Не удалось сменить аккаунт"+
 	"Синхронизировать"+
 	"Формирование ключа"+
 	"Последняя синхронизация"+
@@ -12450,6 +12535,11 @@ var textsRu = i18n.NewTexts(""+
 		103,
 		18,
 		14,
+		34,
+		37,
+		176,
+		29,
+		49,
 		32,
 		35,
 		45,
@@ -13052,6 +13142,11 @@ var textsZhHans = i18n.NewTexts(""+
 	"GoVault 显示的语言。“跟随系统”将使用系统的语言设置。"+
 	"跟随系统"+
 	"账户"+
+	"添加账户…"+
+	"多个账户"+
+	"登录另一个账户，然后点击侧边栏中的账户名称进行切换。"+
+	"切换账户"+
+	"无法切换账户"+
 	"立即同步"+
 	"密钥派生"+
 	"上次同步"+
@@ -13651,6 +13746,11 @@ var textsZhHans = i18n.NewTexts(""+
 		77,
 		12,
 		6,
+		15,
+		12,
+		78,
+		12,
+		18,
 		12,
 		12,
 		12,
@@ -14253,6 +14353,11 @@ var textsZhHant = i18n.NewTexts(""+
 	"GoVault 顯示的語言。「系統預設」將跟隨系統的語言設定。"+
 	"系統預設"+
 	"帳戶"+
+	"新增帳戶…"+
+	"多個帳戶"+
+	"登入另一個帳戶，然後按一下側邊欄中的帳戶名稱即可切換。"+
+	"切換帳戶"+
+	"無法切換帳戶"+
 	"立即同步"+
 	"金鑰衍生"+
 	"上次同步"+
@@ -14852,6 +14957,11 @@ var textsZhHant = i18n.NewTexts(""+
 		77,
 		12,
 		6,
+		15,
+		12,
+		81,
+		12,
+		18,
 		12,
 		12,
 		12,
@@ -25114,6 +25224,45 @@ func Account(cx *core.Scope) string { return For(cx).Account() }
 
 // Account is the package's Account in the language of msgs.
 func (msgs Messages) Account() string { return msgs.text(textAccount) }
+
+// AddAccount says "Add Account…"
+// in the language the app shows under cx.
+//
+// A menu item and button that show the sign-in form for another account to keep on this device.
+func AddAccount(cx *core.Scope) string { return For(cx).AddAccount() }
+
+// AddAccount is the package's AddAccount in the language of msgs.
+func (msgs Messages) AddAccount() string { return msgs.text(textAddAccount) }
+
+// MultipleAccounts says "Multiple accounts"
+// in the language the app shows under cx.
+func MultipleAccounts(cx *core.Scope) string { return For(cx).MultipleAccounts() }
+
+// MultipleAccounts is the package's MultipleAccounts in the language of msgs.
+func (msgs Messages) MultipleAccounts() string { return msgs.text(textMultipleAccounts) }
+
+// MultipleAccountsDetail says "Sign in to another account and switch between them by clicking the account name in the sidebar."
+// in the language the app shows under cx.
+func MultipleAccountsDetail(cx *core.Scope) string { return For(cx).MultipleAccountsDetail() }
+
+// MultipleAccountsDetail is the package's MultipleAccountsDetail in the language of msgs.
+func (msgs Messages) MultipleAccountsDetail() string { return msgs.text(textMultipleAccountsDetail) }
+
+// SwitchAccount says "Switch Account"
+// in the language the app shows under cx.
+//
+// Opens the list of accounts on this device to switch to (verb).
+func SwitchAccount(cx *core.Scope) string { return For(cx).SwitchAccount() }
+
+// SwitchAccount is the package's SwitchAccount in the language of msgs.
+func (msgs Messages) SwitchAccount() string { return msgs.text(textSwitchAccount) }
+
+// SwitchAccountFailed says "Couldn’t switch accounts"
+// in the language the app shows under cx.
+func SwitchAccountFailed(cx *core.Scope) string { return For(cx).SwitchAccountFailed() }
+
+// SwitchAccountFailed is the package's SwitchAccountFailed in the language of msgs.
+func (msgs Messages) SwitchAccountFailed() string { return msgs.text(textSwitchAccountFailed) }
 
 // SyncNow says "Sync Now"
 // in the language the app shows under cx.

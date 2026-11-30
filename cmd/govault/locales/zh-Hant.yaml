@@ -586,6 +586,11 @@ language: 語言
 languageDetail: GoVault 顯示的語言。「系統預設」將跟隨系統的語言設定。
 systemDefault: 系統預設
 account: 帳戶
+addAccount: 新增帳戶…
+multipleAccounts: 多個帳戶
+multipleAccountsDetail: 登入另一個帳戶，然後按一下側邊欄中的帳戶名稱即可切換。
+switchAccount: 切換帳戶
+switchAccountFailed: 無法切換帳戶
 syncNow: 立即同步
 keyDerivation: 金鑰衍生
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, other {# 次迭代}} · {threads, plural, other {# 執行緒}}"

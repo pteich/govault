@@ -3,14 +3,16 @@ package main
 import (
 	"context"
 	_ "embed"
-	"github.com/txchen/govault/cmd/govault/clitool"
 	"path/filepath"
 	"runtime"
 	"sync"
 
+	"github.com/txchen/govault/cmd/govault/clitool"
+
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/updater"
+
 	"github.com/txchen/govault/cmd/govault/locales"
 	govaultui "github.com/txchen/govault/cmd/govault/ui"
 	"github.com/txchen/govault/internal/vaultcore/state"
@@ -145,6 +147,7 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 				return svc.EnrollUserKey(id, attempt, func(raw []byte, commit func(func() error) error) error { return h.enroll(id, raw, reason, commit) })
 			}
 			hooks.UnlockHello = h.unlock
+			hooks.HasPersistentHello = h.hasReceipt
 		}
 		hooks.SessionKeyAvailable = session.Has
 		hooks.ClearSessionKey = session.Clear
@@ -152,6 +155,8 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 	hooks.DiscoverSnapshot = func(preferred string) *govaultui.AccountSnapshotMeta {
 		return DiscoverAccountSnapshot(dataDir, preferred)
 	}
+	hooks.ListAccounts = newAccountSnapshotLister(dataDir)
+	hooks.SwitchAccount = svc.SwitchAccount
 	hooks.VerifyMasterPassword = func(accountID string, password []byte) error {
 		return VerifyMasterPasswordOffline(dataDir, accountID, password)
 	}
@@ -211,7 +216,12 @@ func (s *DesktopShell) finishSetup() {
 	shell := s
 	clip := s.clipboard
 
-	installApplicationMenu(app, runtime.GOOS, func() { updater.Check(app) })
+	// The menu bar lists the accounts again when another one is shown.
+	accountID := core.NewMemo(app, func() string { return shell.model.Prefs.Get().AccountID })
+	installApplicationMenu(app, runtime.GOOS, func() { updater.Check(app) }, func() []desktop.MenuItem {
+		accountID.Get()
+		return core.Untracked(app, shell.accountMenu)
+	})
 
 	p := shell.model.Prefs.Get()
 	if runtime.GOOS == "darwin" && p.HideDockIcon && p.ShowTrayIcon {
@@ -291,10 +301,26 @@ func (s *DesktopShell) trayMenu() []desktop.MenuItem {
 			OnSelect: s.model.Lock,
 		})
 	}
+	if accounts := s.accountMenu(); accounts != nil {
+		items = append(items, desktop.MenuItem{Label: msgs.Account(), Items: accounts})
+	}
 	items = append(items,
 		desktop.MenuItem{Separator: true},
 		desktop.MenuItem{Label: msgs.QuitGoVault(), OnSelect: s.scope.Quit},
 	)
+	return items
+}
+
+func (s *DesktopShell) accountMenu() []desktop.MenuItem {
+	items := s.model.AccountMenuItems()
+	for i := range items {
+		if selected := items[i].OnSelect; selected != nil {
+			items[i].OnSelect = func() {
+				s.OpenMainWindow()
+				selected()
+			}
+		}
+	}
 	return items
 }
 

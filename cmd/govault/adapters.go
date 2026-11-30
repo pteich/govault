@@ -1,15 +1,19 @@
 package main
 
 import (
+	"cmp"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/nsgo-dev/nsgo/core"
+
 	govaultui "github.com/txchen/govault/cmd/govault/ui"
 	"github.com/txchen/govault/internal/vaultcore/crypto"
 	"github.com/txchen/govault/internal/vaultcore/store"
@@ -210,6 +214,103 @@ func DiscoverAccountSnapshot(dataDir, preferredAccountID string) *govaultui.Acco
 		return nil
 	}
 	return snapshotToMeta(latest)
+}
+
+type snapshotMetaHeader struct {
+	SchemaVersion int              `json:"schemaVersion"`
+	AccountID     string           `json:"accountId"`
+	ServerURL     string           `json:"serverUrl"`
+	Email         string           `json:"email"`
+	KDF           crypto.KDFConfig `json:"kdf"`
+	LastSyncAt    time.Time        `json:"lastSyncAt"`
+}
+
+func loadSnapshotMetaFile(path string) (govaultui.AccountSnapshotMeta, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return govaultui.AccountSnapshotMeta{}, err
+	}
+	var hdr snapshotMetaHeader
+	if err := json.Unmarshal(data, &hdr); err != nil {
+		return govaultui.AccountSnapshotMeta{}, err
+	}
+	if hdr.SchemaVersion != store.CurrentSchemaVersion {
+		return govaultui.AccountSnapshotMeta{}, store.ErrInvalidSnapshot
+	}
+	kdf := hdr.KDF
+	return govaultui.AccountSnapshotMeta{
+		AccountID:  hdr.AccountID,
+		ServerURL:  hdr.ServerURL,
+		Email:      hdr.Email,
+		KDF:        &kdf,
+		LastSyncAt: hdr.LastSyncAt,
+	}, nil
+}
+
+type cachedAccountMeta struct {
+	modTime time.Time
+	size    int64
+	meta    govaultui.AccountSnapshotMeta
+}
+
+// newAccountSnapshotLister returns a function that lists account snapshot
+// metadata in dataDir, caching parsed metadata by file mtime and size so
+// repeated UI reads avoid re-parsing multi-megabyte vault snapshots.
+func newAccountSnapshotLister(dataDir string) func() []govaultui.AccountSnapshotMeta {
+	var mu sync.Mutex
+	cache := make(map[string]cachedAccountMeta)
+	return func() []govaultui.AccountSnapshotMeta {
+		entries, err := os.ReadDir(dataDir)
+		if err != nil {
+			return nil
+		}
+		mu.Lock()
+		defer mu.Unlock()
+
+		seen := make(map[string]struct{}, len(entries))
+		var out []govaultui.AccountSnapshotMeta
+		for _, entry := range entries {
+			if entry.IsDir() {
+				continue
+			}
+			name := entry.Name()
+			if !strings.HasPrefix(name, "vault_") || !strings.HasSuffix(name, ".enc.json") {
+				continue
+			}
+			info, err := entry.Info()
+			if err != nil {
+				continue
+			}
+			seen[name] = struct{}{}
+			if c, ok := cache[name]; ok && c.modTime.Equal(info.ModTime()) && c.size == info.Size() {
+				out = append(out, c.meta)
+				continue
+			}
+			meta, err := loadSnapshotMetaFile(filepath.Join(dataDir, name))
+			if err != nil {
+				delete(cache, name)
+				continue
+			}
+			cache[name] = cachedAccountMeta{modTime: info.ModTime(), size: info.Size(), meta: meta}
+			out = append(out, meta)
+		}
+		for name := range cache {
+			if _, ok := seen[name]; !ok {
+				delete(cache, name)
+			}
+		}
+		slices.SortFunc(out, func(a, b govaultui.AccountSnapshotMeta) int {
+			if c := cmp.Compare(a.Email, b.Email); c != 0 {
+				return c
+			}
+			return cmp.Compare(a.AccountID, b.AccountID)
+		})
+		return out
+	}
+}
+
+func ListAccountSnapshots(dataDir string) []govaultui.AccountSnapshotMeta {
+	return newAccountSnapshotLister(dataDir)()
 }
 
 func VerifyMasterPasswordOffline(dataDir, accountID string, password []byte) error {

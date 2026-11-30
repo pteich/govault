@@ -586,6 +586,11 @@ language: 语言
 languageDetail: GoVault 显示的语言。“跟随系统”将使用系统的语言设置。
 systemDefault: 跟随系统
 account: 账户
+addAccount: 添加账户…
+multipleAccounts: 多个账户
+multipleAccountsDetail: 登录另一个账户，然后点击侧边栏中的账户名称进行切换。
+switchAccount: 切换账户
+switchAccountFailed: 无法切换账户
 syncNow: 立即同步
 keyDerivation: 密钥派生
 kdfArgon2id: "Argon2id · {memory, number, integer} MiB · {iterations, plural, other {# 次迭代}} · {threads, plural, other {# 线程}}"
