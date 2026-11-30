@@ -15,6 +15,7 @@ import (
 
 	"github.com/txchen/govault/cmd/govault/locales"
 	govaultui "github.com/txchen/govault/cmd/govault/ui"
+	"github.com/txchen/govault/internal/vaultcore/keyring"
 	"github.com/txchen/govault/internal/vaultcore/state"
 	"github.com/txchen/govault/internal/vaultcore/store"
 )
@@ -91,12 +92,13 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 	}
 
 	svc, err := state.NewService(state.ServiceConfig{
-		Store:      store.NewFileStore(dataDir),
-		Secrets:    secrets,
-		AccountID:  accountID,
-		DeviceID:   initialPrefs.DeviceID,
-		DeviceName: "GoVault Desktop",
-		DeviceType: deviceTypeForOS(),
+		LocalUnlockStore: keyring.System,
+		Store:            store.NewFileStore(dataDir),
+		Secrets:          secrets,
+		AccountID:        accountID,
+		DeviceID:         initialPrefs.DeviceID,
+		DeviceName:       "GoVault Desktop",
+		DeviceType:       deviceTypeForOS(),
 		OnStatusChange: func(st state.LockStatus) {
 			if st != state.StatusUnlocked {
 				if m := shell.model; m != nil {
@@ -109,16 +111,11 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 				}
 			}
 			app.Post(func() {
-				if shell.model == nil {
+				if shell.model == nil || shell.service.Status() != st {
 					return
 				}
 				if st != state.StatusUnlocked {
 					shell.model.ServiceLeftUnlocked(st)
-					return
-				}
-				// A sleep or Back to Unlock may have locked the session
-				// again before this callback ran.
-				if shell.service.Status() != state.StatusUnlocked {
 					return
 				}
 				shell.model.LockState.Set(st)
@@ -139,6 +136,7 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 	shell.service = svc
 
 	hooks := shell.platformHooks(secrets)
+	hooks.LocalUnlock = svc
 	hooks.BiometricHardwareBound = keychain.HardwareBound
 	if session != nil {
 		session.hello = platformHelloStore(svc.TrustedServerURL)

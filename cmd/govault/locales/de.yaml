@@ -105,6 +105,26 @@ lockedTitle: GoVault ist gesperrt
 unlock: Entsperren
 unlockWith: "Mit {method} entsperren"
 orUseMasterPassword: oder Master-Passwort verwenden
+localUnlock: App-Passwort
+localUnlockDetail: GoVault auf diesem Gerät entsperren.
+setUpLocalUnlock: Einrichten…
+changeLocalUnlock: Ändern…
+turnOffLocalUnlock: Ausschalten
+localUnlockSetupDetail: Zum Einrichten mit dem Master-Passwort bestätigen.
+localUnlockDisableDetail: Zum Ausschalten mit dem Master-Passwort bestätigen.
+localUnlockPasswordRequirements: 6 bis 128 Zeichen, davon mindestens 6 ohne äußere Leerzeichen. Auch eine reine Ziffernfolge ist möglich.
+confirmLocalCredential: App-Passwort bestätigen
+localCredentialMismatch: Die Eingaben müssen übereinstimmen.
+localCredentialRequired: App-Passwort eingeben.
+incorrectLocalCredential: Falsches App-Passwort.
+localUnlockRetry: Nach fünf Fehlversuchen deaktiviert. Bitte Master-Passwort verwenden.
+localUnlockFailed: Entsperren nicht verfügbar. Erneut versuchen oder Master-Passwort verwenden.
+localUnlockCredentialStoreRequired: Der Zugriff auf den Anmeldedatenspeicher ist erforderlich.
+orUseLocalCredential: oder App-Passwort verwenden
+useLocalUnlockPassword: App-Passwort verwenden
+localSession: Nur bis zum Beenden von GoVault.
+localPersistent: Auch nach einem Neustart verfügbar.
+localPersistChoice: Nach Neustarts mit App-Passwort entsperren. Eine kurze PIN hat keinen hardwaregestützten Schutz vor Rateversuchen.
 logOutOrSwitchAccount: Abmelden oder Konto wechseln…
 logOutOrSwitchAccountLabel: Abmelden oder Konto wechseln
 lockFootnote: Gesperrte Tresore bleiben auf diesem Gerät verschlüsselt.
@@ -681,7 +701,7 @@ commandLineToolPrompt: GoVault möchte den Befehl gv in /usr/local/bin ändern.
 commandLineToolChanged: Der Befehl gv wurde inzwischen geändert. Prüfe den Status und versuche es erneut.
 commandLineToolFailed: Befehl gv konnte nicht geändert werden
 biometricUnavailable: Touch ID auf diesem Mac nicht verfügbar – kopple eine Touch ID-Tastatur oder richte es in den Systemeinstellungen ein.
-windowsHelloDetail: Mit PIN, Gesicht oder Fingerabdruck entsperren, bis GoVault beendet wird. Nach jedem Neustart ist einmal das Master-Passwort erforderlich.
+windowsHelloDetail: Nach dem ersten Entsperren von GoVault verwenden Sie bis zum Beenden Ihre Windows-PIN, Ihr Gesicht oder Ihren Fingerabdruck.
 windowsHelloPersistent: Funktioniert auch nach einem Neustart von GoVault.
 windowsHelloRecovery: Entsperre mit deinem Master-Passwort, um Windows Hello erneut einzurichten.
 windowsHelloUnavailable: Windows Hello ist nicht verfügbar. Prüfe die Windows-Anmeldeoptionen.

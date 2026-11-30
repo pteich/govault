@@ -105,6 +105,26 @@ lockedTitle: GoVault 잠김
 unlock: 잠금 해제
 unlockWith: "{method}(으)로 잠금 해제"
 orUseMasterPassword: 또는 마스터 비밀번호 사용
+localUnlock: 앱 비밀번호
+localUnlockDetail: 이 기기에서 GoVault의 잠금을 해제합니다.
+setUpLocalUnlock: 설정…
+changeLocalUnlock: 변경…
+turnOffLocalUnlock: 끄기
+localUnlockSetupDetail: 설정하려면 마스터 비밀번호로 확인하세요.
+localUnlockDisableDetail: 끄려면 마스터 비밀번호로 확인하세요.
+localUnlockPasswordRequirements: 6~128자이며 앞뒤 공백을 제외하고 6자 이상이어야 합니다. 숫자만 사용해도 됩니다.
+confirmLocalCredential: 앱 비밀번호 확인
+localCredentialMismatch: 두 입력값이 일치해야 합니다.
+localCredentialRequired: 앱 비밀번호를 입력하세요.
+incorrectLocalCredential: 앱 비밀번호가 올바르지 않습니다.
+localUnlockRetry: 5회 실패하여 비활성화되었습니다. 마스터 비밀번호를 사용하세요.
+localUnlockFailed: 잠금을 해제할 수 없습니다. 다시 시도하거나 마스터 비밀번호를 사용하세요.
+localUnlockCredentialStoreRequired: 시스템 자격 증명 저장소에 접근해야 합니다.
+orUseLocalCredential: 또는 앱 비밀번호 사용
+useLocalUnlockPassword: 앱 비밀번호 사용
+localSession: GoVault를 종료할 때까지만 유효합니다.
+localPersistent: 다시 시작한 후에도 유효합니다.
+localPersistChoice: 다시 시작한 후에도 앱 비밀번호로 잠금 해제. 짧은 PIN에는 추측 공격을 막는 하드웨어 보호 기능이 없습니다.
 logOutOrSwitchAccount: 로그아웃 또는 계정 전환…
 logOutOrSwitchAccountLabel: 로그아웃 또는 계정 전환
 lockFootnote: 잠긴 보관함은 이 기기에 암호화된 상태로 보관됩니다.
@@ -681,7 +701,7 @@ commandLineToolPrompt: GoVault가 /usr/local/bin의 gv 명령을 변경하려고
 commandLineToolChanged: 그 사이에 gv 명령이 변경되었습니다. 상태를 확인한 후 다시 시도하세요.
 commandLineToolFailed: gv 명령을 변경할 수 없습니다
 biometricUnavailable: 이 Mac에서 Touch ID를 사용할 수 없습니다. Touch ID 키보드를 페어링하거나 “시스템 설정”에서 등록하세요.
-windowsHelloDetail: GoVault를 종료할 때까지 PIN, 얼굴 또는 지문으로 잠금을 해제합니다. 다시 시작하면 마스터 비밀번호를 한 번 입력해야 합니다.
+windowsHelloDetail: GoVault를 시작할 때마다 처음 한 번 잠금을 해제하면 Windows PIN, 얼굴 또는 지문을 사용할 수 있습니다.
 windowsHelloPersistent: GoVault를 종료한 후 다시 열어도 사용할 수 있습니다.
 windowsHelloRecovery: 마스터 비밀번호로 잠금을 해제하여 Windows Hello를 다시 설정하세요.
 windowsHelloUnavailable: Windows Hello를 사용할 수 없습니다. Windows 로그인 옵션을 확인하세요.

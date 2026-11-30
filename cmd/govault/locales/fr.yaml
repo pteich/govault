@@ -105,6 +105,26 @@ lockedTitle: GoVault est verrouillé
 unlock: Déverrouiller
 unlockWith: "Déverrouiller avec {method}"
 orUseMasterPassword: ou utiliser le mot de passe principal
+localUnlock: Mot de passe de l’application
+localUnlockDetail: Déverrouillez GoVault sur cet appareil.
+setUpLocalUnlock: Configurer…
+changeLocalUnlock: Modifier…
+turnOffLocalUnlock: Désactiver
+localUnlockSetupDetail: Confirmez la configuration avec votre mot de passe maître.
+localUnlockDisableDetail: Confirmez la désactivation avec votre mot de passe maître.
+localUnlockPasswordRequirements: Utilisez de 6 à 128 caractères, dont au moins 6 hors espaces en début et fin. Les chiffres seuls sont acceptés.
+confirmLocalCredential: Confirmer le mot de passe de l’application
+localCredentialMismatch: Les deux saisies doivent correspondre.
+localCredentialRequired: Saisissez le mot de passe de l’application.
+incorrectLocalCredential: Mot de passe de l’application incorrect.
+localUnlockRetry: Désactivé après cinq échecs. Utilisez votre mot de passe maître.
+localUnlockFailed: Déverrouillage indisponible. Réessayez ou utilisez votre mot de passe maître.
+localUnlockCredentialStoreRequired: L’accès au trousseau du système est nécessaire.
+orUseLocalCredential: ou utilisez le mot de passe de l’application
+useLocalUnlockPassword: Utiliser le mot de passe de l’application
+localSession: Jusqu’à la fermeture de GoVault uniquement.
+localPersistent: Disponible même après un redémarrage.
+localPersistChoice: Déverrouiller après redémarrage avec le mot de passe de l’application. Un code court ne bénéficie d’aucune protection matérielle contre les essais répétés.
 logOutOrSwitchAccount: Se déconnecter ou changer de compte…
 logOutOrSwitchAccountLabel: Se déconnecter ou changer de compte
 lockFootnote: Les coffres verrouillés restent chiffrés sur cet appareil.
@@ -681,7 +701,7 @@ commandLineToolPrompt: GoVault souhaite modifier la commande gv dans /usr/local/
 commandLineToolChanged: La commande gv a été modifiée entre-temps. Vérifiez son état et réessayez.
 commandLineToolFailed: Impossible de modifier la commande gv
 biometricUnavailable: Touch ID indisponible sur ce Mac — jumelez un clavier Touch ID ou configurez-le dans Réglages Système.
-windowsHelloDetail: Utilisez votre code PIN, votre visage ou votre empreinte jusqu’à la fermeture de GoVault. Saisissez le mot de passe maître après chaque redémarrage.
+windowsHelloDetail: Après avoir déverrouillé GoVault une fois à chaque démarrage, utilisez votre code PIN Windows, votre visage ou votre empreinte.
 windowsHelloPersistent: Fonctionne après avoir quitté et rouvert GoVault.
 windowsHelloRecovery: Déverrouillez avec votre mot de passe maître pour reconfigurer Windows Hello.
 windowsHelloUnavailable: Windows Hello est indisponible. Vérifiez les options de connexion de Windows.

@@ -105,6 +105,26 @@ lockedTitle: O GoVault está bloqueado
 unlock: Desbloquear
 unlockWith: "Desbloquear com {method}"
 orUseMasterPassword: ou use sua senha principal
+localUnlock: Senha do aplicativo
+localUnlockDetail: Desbloqueie o GoVault neste dispositivo.
+setUpLocalUnlock: Configurar…
+changeLocalUnlock: Alterar…
+turnOffLocalUnlock: Desativar
+localUnlockSetupDetail: Confirme a configuração com sua senha mestra.
+localUnlockDisableDetail: Confirme a desativação com sua senha mestra.
+localUnlockPasswordRequirements: Use de 6 a 128 caracteres, pelo menos 6 sem contar os espaços nas extremidades. É possível usar apenas dígitos.
+confirmLocalCredential: Confirmar senha do aplicativo
+localCredentialMismatch: As duas entradas devem ser iguais.
+localCredentialRequired: Digite a senha do aplicativo.
+incorrectLocalCredential: Senha do aplicativo incorreta.
+localUnlockRetry: Desativada após cinco tentativas incorretas. Use sua senha mestra.
+localUnlockFailed: Desbloqueio indisponível. Tente novamente ou use sua senha mestra.
+localUnlockCredentialStoreRequired: É necessário acessar o armazenamento de credenciais do sistema.
+orUseLocalCredential: ou use a senha do aplicativo
+useLocalUnlockPassword: Usar senha do aplicativo
+localSession: Somente até fechar o GoVault.
+localPersistent: Disponível mesmo após reiniciar.
+localPersistChoice: Desbloquear com a senha do aplicativo após reiniciar. Um PIN curto não tem proteção por hardware contra tentativas de adivinhação.
 logOutOrSwitchAccount: Sair ou trocar de conta…
 logOutOrSwitchAccountLabel: Sair ou trocar de conta
 lockFootnote: Cofres bloqueados permanecem criptografados neste dispositivo.
@@ -681,7 +701,7 @@ commandLineToolPrompt: O GoVault deseja alterar o comando gv em /usr/local/bin.
 commandLineToolChanged: O comando gv foi alterado nesse meio-tempo. Verifique o status e tente novamente.
 commandLineToolFailed: Não foi possível alterar o comando gv
 biometricUnavailable: Touch ID indisponível neste Mac — emparelhe um teclado com Touch ID ou configure nos Ajustes do Sistema.
-windowsHelloDetail: Use seu PIN, rosto ou impressão digital até fechar o GoVault. Digite a senha mestra uma vez após cada reinicialização.
+windowsHelloDetail: Depois de desbloquear o GoVault uma vez a cada inicialização, use seu PIN do Windows, rosto ou impressão digital.
 windowsHelloPersistent: Funciona após fechar e reabrir o GoVault.
 windowsHelloRecovery: Desbloqueie com sua senha mestra para configurar o Windows Hello novamente.
 windowsHelloUnavailable: O Windows Hello está indisponível. Verifique as opções de entrada do Windows.

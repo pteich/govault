@@ -868,6 +868,14 @@ func TestService_RealtimeSyncAndLogout(t *testing.T) {
 	rtClient.events <- realtime.Event{Type: realtime.LogOut}
 	select {
 	case st := <-statusCh:
+		if st != StatusLocked {
+			t.Fatalf("logout did not lock first: %v", st)
+		}
+	case <-timeout.C:
+		t.Fatal("timed out waiting for immediate lock")
+	}
+	select {
+	case st := <-statusCh:
 		if st != StatusLoggedOut {
 			t.Fatalf("status after LogOut push = %v, want StatusLoggedOut", st)
 		}

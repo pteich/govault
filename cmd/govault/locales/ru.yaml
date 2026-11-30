@@ -105,6 +105,26 @@ lockedTitle: GoVault заблокирован
 unlock: Разблокировать
 unlockWith: "Разблокировать с {method}"
 orUseMasterPassword: или используйте мастер-пароль
+localUnlock: Пароль приложения
+localUnlockDetail: Разблокируйте GoVault на этом устройстве.
+setUpLocalUnlock: Настроить…
+changeLocalUnlock: Изменить…
+turnOffLocalUnlock: Отключить
+localUnlockSetupDetail: Для настройки введите мастер-пароль.
+localUnlockDisableDetail: Для отключения введите мастер-пароль.
+localUnlockPasswordRequirements: От 6 до 128 символов, не менее 6 без учёта пробелов по краям. Можно использовать только цифры.
+confirmLocalCredential: Подтвердите пароль приложения
+localCredentialMismatch: Введённые значения должны совпадать.
+localCredentialRequired: Введите пароль приложения.
+incorrectLocalCredential: Неверный пароль приложения.
+localUnlockRetry: После пяти ошибок пароль приложения отключён. Введите мастер-пароль.
+localUnlockFailed: Разблокировка недоступна. Повторите попытку или введите мастер-пароль.
+localUnlockCredentialStoreRequired: Требуется доступ к системному хранилищу учётных данных.
+orUseLocalCredential: или используйте пароль приложения
+useLocalUnlockPassword: Использовать пароль приложения
+localSession: Только до выхода из GoVault.
+localPersistent: Доступен и после перезапуска.
+localPersistChoice: Разблокировать паролем приложения после перезапуска. У короткого PIN-кода нет аппаратной защиты от подбора.
 logOutOrSwitchAccount: Выйти или сменить аккаунт…
 logOutOrSwitchAccountLabel: Выйти или сменить аккаунт
 lockFootnote: Заблокированное хранилище остаётся зашифрованным на этом устройстве.
@@ -681,7 +701,7 @@ commandLineToolPrompt: GoVault хочет изменить команду gv в 
 commandLineToolChanged: Команда gv тем временем изменилась. Проверьте её состояние и повторите попытку.
 commandLineToolFailed: Не удалось изменить команду gv
 biometricUnavailable: Touch ID недоступен на этом Mac — подключите клавиатуру с Touch ID или настройте его в Системных настройках.
-windowsHelloDetail: Используйте ПИН-код, лицо или отпечаток пальца до выхода из GoVault. После каждого запуска один раз введите мастер-пароль.
+windowsHelloDetail: После первой разблокировки GoVault при каждом запуске можно использовать ПИН-код Windows, лицо или отпечаток пальца.
 windowsHelloPersistent: Работает после перезапуска GoVault.
 windowsHelloRecovery: Разблокируйте хранилище мастер-паролем, чтобы снова настроить Windows Hello.
 windowsHelloUnavailable: Windows Hello недоступен. Проверьте параметры входа в Windows.

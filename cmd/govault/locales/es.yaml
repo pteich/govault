@@ -105,6 +105,26 @@ lockedTitle: GoVault está bloqueado
 unlock: Desbloquear
 unlockWith: "Desbloquear con {method}"
 orUseMasterPassword: o usa tu contraseña maestra
+localUnlock: Contraseña de la aplicación
+localUnlockDetail: Desbloquea GoVault en este dispositivo.
+setUpLocalUnlock: Configurar…
+changeLocalUnlock: Cambiar…
+turnOffLocalUnlock: Desactivar
+localUnlockSetupDetail: Confirma con tu contraseña maestra para configurar el desbloqueo.
+localUnlockDisableDetail: Confirma con tu contraseña maestra para desactivarlo.
+localUnlockPasswordRequirements: Usa de 6 a 128 caracteres, al menos 6 sin contar los espacios de los extremos. Puedes usar solo dígitos.
+confirmLocalCredential: Confirmar contraseña de la aplicación
+localCredentialMismatch: Las entradas deben coincidir.
+localCredentialRequired: Introduce la contraseña de la aplicación.
+incorrectLocalCredential: Contraseña de la aplicación incorrecta.
+localUnlockRetry: Desactivada tras cinco intentos fallidos. Usa tu contraseña maestra.
+localUnlockFailed: Desbloqueo no disponible. Reinténtalo o usa tu contraseña maestra.
+localUnlockCredentialStoreRequired: Se necesita acceso al almacén de credenciales del sistema.
+orUseLocalCredential: o usa la contraseña de la aplicación
+useLocalUnlockPassword: Usar contraseña de la aplicación
+localSession: Solo hasta cerrar GoVault.
+localPersistent: Disponible incluso después de reiniciar.
+localPersistChoice: Desbloquear con la contraseña de la aplicación después de reiniciar. Un PIN corto no tiene protección por hardware contra intentos de adivinación.
 logOutOrSwitchAccount: Cerrar sesión o cambiar cuenta…
 logOutOrSwitchAccountLabel: Cerrar sesión o cambiar cuenta
 lockFootnote: Las cajas fuertes bloqueadas permanecen cifradas en este dispositivo.
@@ -681,7 +701,7 @@ commandLineToolPrompt: GoVault quiere cambiar el comando gv en /usr/local/bin.
 commandLineToolChanged: El comando gv cambió mientras tanto. Revisa su estado e inténtalo de nuevo.
 commandLineToolFailed: No se pudo cambiar el comando gv
 biometricUnavailable: Touch ID no está disponible en este Mac — enlaza un teclado con Touch ID o configúralo en Ajustes del Sistema.
-windowsHelloDetail: Usa tu PIN, rostro o huella hasta que cierres GoVault. Introduce la contraseña maestra una vez después de cada reinicio.
+windowsHelloDetail: Tras desbloquear GoVault una vez en cada inicio, puedes usar tu PIN de Windows, tu rostro o tu huella.
 windowsHelloPersistent: Funciona después de cerrar y volver a abrir GoVault.
 windowsHelloRecovery: Desbloquea con tu contraseña maestra para volver a configurar Windows Hello.
 windowsHelloUnavailable: Windows Hello no está disponible. Revisa las opciones de inicio de sesión de Windows.

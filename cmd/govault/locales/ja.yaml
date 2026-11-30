@@ -105,6 +105,26 @@ lockedTitle: GoVault はロックされています
 unlock: ロック解除
 unlockWith: "{method} でロック解除"
 orUseMasterPassword: またはマスターパスワードを使用
+localUnlock: アプリパスワード
+localUnlockDetail: この端末で GoVault を解除します。
+setUpLocalUnlock: 設定…
+changeLocalUnlock: 変更…
+turnOffLocalUnlock: 無効にする
+localUnlockSetupDetail: 設定するにはマスターパスワードを入力してください。
+localUnlockDisableDetail: 無効にするにはマスターパスワードを入力してください。
+localUnlockPasswordRequirements: 6～128文字で、前後の空白を除いて6文字以上必要です。数字だけでも設定できます。
+confirmLocalCredential: アプリパスワードの確認
+localCredentialMismatch: 入力内容が一致しません。
+localCredentialRequired: アプリパスワードを入力してください。
+incorrectLocalCredential: アプリパスワードが違います。
+localUnlockRetry: 5回失敗したため無効になりました。マスターパスワードを使用してください。
+localUnlockFailed: 解除できません。再試行するかマスターパスワードを使用してください。
+localUnlockCredentialStoreRequired: システムの資格情報ストアへのアクセスが必要です。
+orUseLocalCredential: またはアプリパスワードを使用
+useLocalUnlockPassword: アプリパスワードを使用
+localSession: GoVault を終了するまで有効です。
+localPersistent: 再起動後も有効です。
+localPersistChoice: 再起動後もアプリパスワードで解除する。短い PIN には推測攻撃に対するハードウェア保護がありません。
 logOutOrSwitchAccount: ログアウトまたはアカウント切り替え…
 logOutOrSwitchAccountLabel: ログアウトまたはアカウント切り替え
 lockFootnote: ロックされた保管庫はこのデバイス上で暗号化されたまま保存されます。
@@ -681,7 +701,7 @@ commandLineToolPrompt: GoVault が /usr/local/bin の gv コマンドを変更�
 commandLineToolChanged: gv コマンドの状態が途中で変更されました。状態を確認してやり直してください。
 commandLineToolFailed: gv コマンドを変更できませんでした
 biometricUnavailable: この Mac では Touch ID を利用できません。Touch ID 対応キーボードをペアリングするか、「システム設定」で登録してください。
-windowsHelloDetail: GoVault を終了するまで、PIN、顔認証、指紋認証で解除できます。再起動後は最初にマスターパスワードを入力してください。
+windowsHelloDetail: GoVault の起動後に一度ロックを解除すると、Windows の PIN、顔認証、指紋認証を使えます。
 windowsHelloPersistent: GoVault を終了して再度開いた後も使えます。
 windowsHelloRecovery: マスターパスワードで解除して Windows Hello を再設定してください。
 windowsHelloUnavailable: Windows Hello を利用できません。Windows のサインイン オプションを確認してください。

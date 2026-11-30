@@ -63,6 +63,9 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.8.0" date="2026-11-30">
+      <description><p>Unlock the cached vault with an optional device-local app password or PIN, for this session or across restarts.</p></description>
+    </release>
     <release version="0.7.5" date="2026-11-30">
       <description><p>Add SSH signing approval and restore scroll position after search.</p></description>
     </release>

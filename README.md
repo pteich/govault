@@ -42,7 +42,7 @@ Or download `govault-<version>-macos-arm64.dmg` (Apple silicon) or `govault-<ver
 ### Linux (x86_64 and arm64)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.7.5/scripts/install-linux.sh | sh
+curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.8.0/scripts/install-linux.sh | sh
 ```
 
 The script detects your distribution and installs:
@@ -60,7 +60,7 @@ Before anything is installed, the script verifies the signature on the release's
 | `--system` | Install the AppImage for all users under `/usr/local` |
 | `--uninstall` | Remove GoVault (your vault cache and settings are kept) |
 
-For example: `curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.7.5/scripts/install-linux.sh | sh -s -- --appimage`
+For example: `curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.8.0/scripts/install-linux.sh | sh -s -- --appimage`
 
 GoVault needs GTK 4 on Linux; the AppImage also needs FUSE 2.
 
@@ -149,6 +149,7 @@ On a free bitwarden.com account, GoVault shows the verification codes of your lo
 - Sign in through your browser with SSO/OIDC on Bitwarden or Vaultwarden 1.37.4+.
 - Windows Hello quick unlock on Windows 11 with a PIN, face, or fingerprint. Microsoft Passport KSP protects the unlock key so Windows Hello works across GoVault restarts. If persistent protection is unavailable, quick unlock lasts only for the current session.
 - Touch ID unlock on macOS, using a hardware-protected keychain item when the build is entitled to it.
+- In **Settings → Security**, confirm your master password to set a device-local **app password** (or numeric PIN) for offline unlock. It expires when GoVault exits unless you opt to keep it in the system credential store. Five failed attempts disable app password unlock; use your master password instead. A short PIN has no hardware-backed guess protection.
 - Locks after inactivity and, on macOS, when the Mac sleeps or the screen locks.
 - Master password reprompt for sensitive items: revealing, copying, editing and showing verification codes ask again.
 - Copied secrets clear themselves from the clipboard. On macOS they are marked concealed and transient so clipboard managers skip them.
